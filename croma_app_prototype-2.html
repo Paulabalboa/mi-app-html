@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CROMA" />
+  <title>CROMA</title>
+  <style>
+    :root{--bg:#f8fafc;--ink:#0B0D14;--acc:#FF00D6;--acc-s:rgba(255,0,214,.14);--sp:cubic-bezier(.22,1,.36,1);--st:env(safe-area-inset-top,16px);--sb:env(safe-area-inset-bottom,16px)}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+    html,body{width:100vw;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    .amb{background:radial-gradient(circle at 14% 14%,rgba(244,114,182,.28) 0%,transparent 48%),radial-gradient(circle at 86% 20%,rgba(56,189,248,.28) 0%,transparent 50%),radial-gradient(circle at 18% 76%,rgba(52,211,153,.24) 0%,transparent 50%),radial-gradient(circle at 84% 78%,rgba(251,191,36,.26) 0%,transparent 52%),radial-gradient(circle at 50% 48%,rgba(192,132,252,.22) 0%,transparent 55%),var(--bg)}
+    #app{position:relative;width:100vw;height:100dvh;overflow:hidden}
+    #splash{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--st) + 24px) 24px calc(var(--sb) + 24px);transition:opacity .8s var(--sp)}
+    #splash.out{opacity:0;pointer-events:none}
+    #morph{position:absolute;inset:0;z-index:70;pointer-events:none}
+    #m-logo{position:absolute;left:50%;top:46%;transform:translate3d(-50%,-50%,0);transform-origin:center;will-change:transform,opacity;transition:transform 1.15s var(--sp),opacity .3s ease}
+    .orb{position:absolute;border-radius:50%;filter:blur(12px);opacity:.9;transform:translate3d(-50%,-50%,0);transform-origin:center;will-change:transform,filter,opacity;transition:transform 1.15s var(--sp),filter 1.15s var(--sp),opacity .4s ease}
+    @keyframes flt{0%,100%{transform:translate3d(-50%,-50%,0) scale(1)}50%{transform:translate3d(-50%,calc(-50% - 10px),0) scale(1.07)}}
+    .flt{animation:flt 3.6s ease-in-out infinite}
+    @keyframes bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+    .tbar{transform-origin:left;animation:bar 5s linear forwards}
+    .scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(var(--st) + 12px) 20px calc(var(--sb) + 84px);opacity:0;transform:translateY(10px) scale(.99);pointer-events:none;transition:opacity .35s var(--sp),transform .4s var(--sp);scrollbar-width:none}
+    .scr::-webkit-scrollbar{display:none}
+    .scr.act{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+    .card{background:rgba(255,255,255,.74);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border-radius:22px;border:1px solid rgba(255,255,255,.92);box-shadow:0 10px 28px -8px rgba(11,13,20,.08)}
+    .tap{transition:transform .16s var(--sp)}.tap:active{transform:scale(.96)}
+    .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;min-height:30px}
+    .ttl{font-size:28px;font-weight:800;letter-spacing:-.025em;line-height:1.12}
+    .pill{font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.85);border:1px solid rgba(11,13,20,.08);display:inline-flex;align-items:center;gap:6px}
+    .step{padding:14px 16px;display:flex;align-items:flex-start;gap:13px;cursor:pointer}
+    .num{width:30px;height:30px;border-radius:10px;background:var(--ink);color:#FFF;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+    .edge{font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#475569;text-align:center}
+    .nd{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;border:1.5px solid #94A3B8;background:#FFF;cursor:pointer;transition:transform .16s var(--sp),background .2s}
+    .nd.sel{background:#FBBF24;border-color:var(--ink);box-shadow:0 0 8px rgba(251,191,36,.8);transform:scale(1.1)}
+    .nd.occ{background:#F1F5F9;border-color:#CBD5E1;color:#64748B;cursor:not-allowed}
+    .seg{cursor:pointer;transition:stroke .25s ease,filter .25s ease,stroke-width .16s var(--sp)}.seg:active{stroke-width:24}
+    #nav{position:absolute;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-top:1px solid rgba(11,13,20,.08);padding:8px 12px calc(var(--sb) + 6px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;transition:opacity .4s ease,transform .4s var(--sp)}
+    #nav.hide{opacity:0;transform:translateY(16px);pointer-events:none}
+    .nb{border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:14px;color:#64748B;font-size:11px;font-weight:600;cursor:pointer;transition:color .2s,background .2s,transform .15s}
+    .nb:active{transform:scale(.92)}.nb.act{color:var(--acc);background:var(--acc-s);font-weight:700}
+    #sh-bg{position:absolute;inset:0;z-index:80;background:rgba(11,13,20,.35);backdrop-filter:blur(4px);opacity:0;pointer-events:none;display:flex;align-items:flex-end;transition:opacity .28s ease}
+    #sh-bg.open{opacity:1;pointer-events:auto}
+    #sh-box{width:100%;background:#FFF;border-radius:28px 28px 0 0;padding:14px 24px calc(var(--sb) + 22px);transform:translateY(100%);transition:transform .4s var(--sp)}
+    #sh-bg.open #sh-box{transform:translateY(0)}
+    #toast{position:fixed;top:calc(var(--st) + 12px);left:50%;transform:translateX(-50%);z-index:90;background:rgba(11,13,20,.9);color:#FFF;font-size:12.5px;font-weight:600;padding:8px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s ease}
+  </style>
+</head>
+<body>
+<div id="app" class="amb">
+
+  <!-- CAPA DE TRANSICIÓN FLIP (LOGO + 5 ORBES DIFUMINADOS) -->
+  <div id="morph">
+    <div id="m-logo"></div>
+    <div id="o1" class="orb flt" style="left:24%;top:32%;width:84px;height:84px;background:radial-gradient(circle,rgba(255,0,214,.85) 0%,rgba(255,0,214,.25) 55%,transparent 75%)"></div>
+    <div id="o2" class="orb flt" style="left:76%;top:30%;width:92px;height:92px;animation-delay:.6s;background:radial-gradient(circle,rgba(245,158,11,.85) 0%,rgba(245,158,11,.25) 55%,transparent 75%)"></div>
+    <div id="o3" class="orb flt" style="left:22%;top:60%;width:88px;height:88px;animation-delay:1.2s;background:radial-gradient(circle,rgba(16,185,129,.85) 0%,rgba(16,185,129,.25) 55%,transparent 75%)"></div>
+    <div id="o4" class="orb flt" style="left:78%;top:59%;width:86px;height:86px;animation-delay:1.8s;background:radial-gradient(circle,rgba(0,194,255,.85) 0%,rgba(0,194,255,.25) 55%,transparent 75%)"></div>
+    <div id="o5" class="orb flt" style="left:50%;top:66%;width:80px;height:80px;animation-delay:2.4s;background:radial-gradient(circle,rgba(147,51,234,.85) 0%,rgba(147,51,234,.25) 55%,transparent 75%)"></div>
+  </div>
+
+  <!-- PANTALLA 0: PRESENTACIÓN (5 SEGUNDOS) -->
+  <section id="splash" class="amb" onclick="endSplash()">
+    <span style="font-size:11px;font-weight:700;letter-spacing:.14em;color:#64748B;text-transform:uppercase">Sistema Lumínico GAM</span>
+    <div style="height:120px"></div>
+    <div style="width:100%;max-width:240px;text-align:center">
+      <div style="height:4px;border-radius:99px;background:rgba(11,13,20,.1);overflow:hidden;margin-bottom:10px">
+        <div id="sbar" class="tbar" style="height:100%;background:var(--ink);border-radius:99px"></div>
+      </div>
+      <p style="font-size:12px;font-weight:600;color:#64748B">Iniciando experiencia… (toca para omitir)</p>
+    </div>
+  </section>
+
+  <!-- PANTALLA 1: CASA (¡Bienvenid@!) -->
+  <section id="v-home" class="scr act amb">
+    <header class="hdr">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div id="h-logo" style="height:26px"></div>
+        <button type="button" onclick="replay()" title="Repetir intro" class="tap" style="width:26px;height:26px;border-radius:50%;border:1px solid rgba(11,13,20,.12);background:rgba(255,255,255,.85);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center">↺</button>
+      </div>
+      <span class="pill"><span id="tdot" style="width:8px;height:8px;border-radius:50%;background:#10B981"></span><span id="tconn">Conectado</span></span>
+    </header>
+
+    <h1 class="ttl" style="margin-bottom:6px">¡Bienvenid@!</h1>
+    <p style="font-size:14px;color:#475569;line-height:1.4;margin-bottom:14px">Sigue estos siguientes pasos para utilizar los focos de tu zona de ensayo.</p>
+
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div class="card step tap" onclick="go('connection')">
+        <div class="num">1</div>
+        <div>
+          <h2 style="font-size:15.5px;font-weight:700">Conecta el sistema</h2>
+          <p style="font-size:13px;color:#475569;margin:2px 0 6px">Conecta el sistema de luces a tu dispositivo.</p>
+          <span style="font-size:13px;font-weight:700;color:var(--acc)">Ir a conexión bluetooth &gt;</span>
+        </div>
+      </div>
+
+      <div class="card step tap" onclick="go('map')">
+        <div class="num">2</div>
+        <div>
+          <h2 style="font-size:15.5px;font-weight:700">Elige tu sector</h2>
+          <p style="font-size:13px;color:#475569;margin:2px 0 6px">Elige el sector que deseas utilizar para ensayar.</p>
+          <span style="font-size:13px;font-weight:700;color:var(--acc)">Ir a mapa de sectores &gt;</span>
+        </div>
+      </div>
+
+      <div class="card step tap" onclick="go('intensity')">
+        <div class="num">3</div>
+        <div>
+          <h2 style="font-size:15.5px;font-weight:700">Selecciona color e intensidad</h2>
+          <p style="font-size:13px;color:#475569;margin:2px 0 6px">Selecciona el color y adapta la intensidad de las luces a tu gusto.</p>
+          <span style="font-size:13px;font-weight:700;color:var(--acc)">Ajustar intensidad y color &gt;</span>
+        </div>
+      </div>
+
+      <!-- Tarjeta Estado de iluminación con destino de los 5 círculos -->
+      <div class="card tap" onclick="go('intensity')" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer">
+        <div>
+          <p style="font-size:12px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.05em">Estado de iluminación</p>
+          <p id="h-stat" style="font-size:14.5px;font-weight:800;margin-top:3px">4 focos • Magenta LED • 80%</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:99px;background:rgba(255,255,255,.8);border:1px solid #E2E8F0">
+          <span id="d1" style="width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#FF80F0,#FF00D6);opacity:0;transition:opacity .3s"></span>
+          <span id="d2" style="width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#FDE68A,#F59E0B);opacity:0;transition:opacity .3s"></span>
+          <span id="d3" style="width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#6EE7B7,#10B981);opacity:0;transition:opacity .3s"></span>
+          <span id="d4" style="width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#99EBFF,#00C2FF);opacity:0;transition:opacity .3s"></span>
+          <span id="d5" style="width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#D8B4FE,#9333EA);opacity:0;transition:opacity .3s"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: MAPA (120 PUNTOS + ETIQUETAS INTERIORES EN BORDES) -->
+  <section id="v-map" class="scr amb">
+    <header class="hdr">
+      <div class="bslot" style="height:22px"></div>
+      <span id="mpill" class="pill" style="background:#FEF3C7;color:#92400E">4 focos activos</span>
+    </header>
+    <h1 class="ttl" style="margin-bottom:8px">Mapa</h1>
+    <div style="display:flex;gap:14px;margin-bottom:10px;font-size:12.5px;font-weight:600;color:#475569">
+      <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;border-radius:50%;border:1.5px solid #94A3B8;background:#FFF;display:inline-block"></i>Libre</span>
+      <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;border-radius:50%;border:1.5px solid #CBD5E1;background:#F1F5F9;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:8px">×</i>Ocupado</span>
+      <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);background:#FBBF24;display:inline-block"></i>Activo</span>
+    </div>
+
+    <div class="card" style="padding:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding:0 4px">
+        <span style="font-size:13px;font-weight:600;color:#64748B">Zoom al mapa</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" onclick="zMap(.1)" class="tap" style="width:32px;height:32px;border-radius:10px;background:#F1F5F9;border:1px solid #E2E8F0;font-size:17px;font-weight:700;cursor:pointer">+</button>
+          <button type="button" onclick="zMap(-.1)" class="tap" style="width:32px;height:32px;border-radius:10px;background:#F1F5F9;border:1px solid #E2E8F0;font-size:17px;font-weight:700;cursor:pointer">−</button>
+        </div>
+      </div>
+
+      <!-- Rectángulo con etiquetas interiores MURAL, VENTANAL, PATIO, REJA y cuadrícula 10x12 (120 puntos) -->
+      <div style="border-radius:16px;border:1.5px solid #CBD5E1;background:rgba(248,250,252,.85);padding:7px 4px;display:grid;grid-template-columns:16px 1fr 16px;grid-template-rows:auto 1fr auto;align-items:center;gap:4px">
+        <div></div><div class="edge">MURAL</div><div></div>
+        <div class="edge" style="writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center">PATIO</div>
+        <div style="overflow:hidden;padding:3px">
+          <div id="mgrid" style="display:grid;grid-template-columns:repeat(10,1fr);gap:5px;justify-items:center;transition:transform .2s ease;transform-origin:center"></div>
+        </div>
+        <div class="edge" style="writing-mode:vertical-rl;justify-self:center">REJA</div>
+        <div></div><div class="edge">VENTANAL</div><div></div>
+      </div>
+    </div>
+
+    <button type="button" onclick="okMap()" class="tap" style="width:100%;margin-top:14px;padding:14px;border-radius:99px;border:none;background:var(--ink);color:#FFF;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(11,13,20,.16)">Seleccionar</button>
+  </section>
+
+  <!-- PANTALLA 3: INTENSIDAD Y COLOR (5 NIVELES) -->
+  <section id="v-intensity" class="scr amb">
+    <header class="hdr">
+      <div class="bslot" style="height:22px"></div>
+      <span id="lbadge" class="pill">Nivel 4 de 5</span>
+    </header>
+    <h1 class="ttl" style="margin-bottom:12px">Intensidad y color</h1>
+
+    <div class="card" style="padding:14px 16px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:14px;font-weight:700">Colores</span>
+        <span id="clbl" style="font-size:13px;font-weight:700;color:var(--acc)">Magenta LED</span>
+      </div>
+      <div id="swatches" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center"></div>
+    </div>
+
+    <div class="card" style="padding:15px;display:flex;flex-direction:column;align-items:center">
+      <div style="width:100%;display:flex;justify-content:space-between;padding:0 6px;font-size:12px;font-weight:700;color:#64748B">
+        <button type="button" onclick="setLvl(Math.max(1,st.lvl-1))" style="border:none;background:none;color:inherit;font-weight:700;cursor:pointer">baja</button>
+        <span style="font-size:11px;font-weight:500;color:#94A3B8">5 niveles de intensidad</span>
+        <button type="button" onclick="setLvl(Math.min(5,st.lvl+1))" style="border:none;background:none;color:inherit;font-weight:700;cursor:pointer">alta</button>
+      </div>
+
+      <div style="position:relative;width:224px;height:224px;margin:4px 0">
+        <svg id="dsvg" viewBox="0 0 240 240" style="width:100%;height:100%;touch-action:none">
+          <defs id="ddefs"></defs>
+          <circle cx="120" cy="120" r="76" fill="none" stroke="#E2E8F0" stroke-width="2" />
+          <g id="darcs"></g>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">
+          <div id="dpct" style="font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em">80%</div>
+          <div id="dsub" style="font-size:11px;font-weight:800;letter-spacing:.06em;color:#D97706;margin-top:6px">INTENSIDAD ALTA</div>
+          <div id="dcname" style="font-size:11.5px;font-weight:600;color:#64748B;margin-top:2px">Magenta LED</div>
+        </div>
+      </div>
+
+      <div id="lpills" style="width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px"></div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 4: CONEXIÓN -->
+  <section id="v-connection" class="scr amb">
+    <header class="hdr">
+      <div class="bslot" style="height:22px"></div>
+      <span id="cbadge" class="pill" style="background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.3);color:#047857">
+        <span id="cdot" style="width:8px;height:8px;border-radius:50%;background:#10B981"></span><span id="ctxt">Conectado</span>
+      </span>
+    </header>
+    <h1 class="ttl" style="margin-bottom:14px">Conexión</h1>
+
+    <!-- Viñeta Controlador Sala CROMA (BLE 5.3) -->
+    <div class="card" style="border-radius:26px;padding:18px 20px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.82)">
+      <div>
+        <h2 style="font-size:17px;font-weight:800;letter-spacing:-.015em;color:#0B0D14">Controlador Sala CROMA</h2>
+        <p id="cble-sub" style="font-size:14px;font-weight:500;color:#64748B;margin-top:3px">Conectado vía Bluetooth Low Energy</p>
+      </div>
+      <span style="padding:7px 14px;border-radius:999px;background:#FFF;border:1.5px solid #E2E8F0;font-size:13px;font-weight:800;color:#0B0D14;white-space:nowrap;box-shadow:0 2px 6px rgba(11,13,20,.04)">BLE 5.3</span>
+    </div>
+
+    <div class="card" style="overflow:hidden">
+      <div style="padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:46px;height:46px;border-radius:14px;border:1.7px solid var(--ink);background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10" y1="5" x2="14" y2="5" stroke-linecap="round"/><circle cx="12" cy="18.5" r=".8" fill="currentColor"/></svg>
+          </div>
+          <div>
+            <h2 style="font-size:16px;font-weight:700">Dispositivos conectados</h2>
+            <p id="cdev" style="font-size:14px;color:#475569;margin-top:2px">Iphone de Paula</p>
+          </div>
+        </div>
+        <button type="button" id="csw" onclick="togConn()" role="switch" aria-checked="true" style="width:48px;height:28px;border-radius:99px;border:none;background:#10B981;padding:2px;display:flex;align-items:center;cursor:pointer;transition:background .25s;flex-shrink:0">
+          <span id="cknob" style="width:24px;height:24px;border-radius:50%;background:#FFF;box-shadow:0 2px 6px rgba(0,0,0,.2);transform:translateX(20px);transition:transform .25s"></span>
+        </button>
+      </div>
+
+      <div style="height:1px;background:rgba(203,213,225,.6);margin:0 18px"></div>
+
+      <div onclick="openSh()" class="tap" style="padding:18px;display:flex;align-items:center;gap:14px;cursor:pointer">
+        <div style="width:46px;height:46px;border-radius:14px;border:1.7px solid var(--ink);background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <span style="width:26px;height:26px;border-radius:50%;border:1.3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;font-size:15px">i</span>
+        </div>
+        <div>
+          <h2 style="font-size:16px;font-weight:700">Acerca de nosotros</h2>
+          <span style="display:inline-flex;align-items:center;gap:6px;margin-top:2px;font-size:14px;font-weight:700;color:var(--acc)">Ir a navegador →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR PERSISTENTE -->
+  <nav id="nav" class="hide" aria-label="Navegación principal">
+    <button type="button" class="nb act" data-v="home" onclick="go('home')">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg>
+      <span>Casa</span>
+    </button>
+    <button type="button" class="nb" data-v="map" onclick="go('map')">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+      <span>Mapa</span>
+    </button>
+    <button type="button" class="nb" data-v="intensity" onclick="go('intensity')">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+      <span>Intensidad</span>
+    </button>
+    <button type="button" class="nb" data-v="connection" onclick="go('connection')">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1"><path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z"/></svg>
+      <span>Conexión</span>
+    </button>
+  </nav>
+
+  <!-- MODAL ACERCA DE NOSOTROS -->
+  <div id="sh-bg" onclick="closeSh()">
+    <div id="sh-box" onclick="event.stopPropagation()">
+      <div style="width:38px;height:5px;background:#E2E8F0;border-radius:99px;margin:0 auto 14px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div class="bslot" style="height:22px"></div>
+        <span class="pill" style="background:var(--acc-s);color:var(--acc);border:none">croma.app</span>
+      </div>
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:6px">Acerca de nosotros</h3>
+      <p style="font-size:13.5px;color:#475569;line-height:1.45;margin-bottom:16px">CROMA es un sistema de iluminación retráctil y configurable que transforma la delimitación de los espacios de ensayo en una experiencia lumínica, dinámica y colectiva. Sus luces orientables permiten a los grupos de baile delimitar sus espacios, expresar su identidad y convivir espontáneamente en el GAM. Además, se adapta a diversas actividades y eventos, aportando identidad y emoción al espacio.</p>
+      <button type="button" onclick="closeSh()" class="tap" style="width:100%;padding:12px;border-radius:16px;border:none;background:var(--ink);color:#FFF;font-size:14px;font-weight:700;cursor:pointer">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="toast">Listo</div>
+</div>
+
+<script>
+const LOGO=(h,hid=false)=>`<svg style="display:block;height:${h}px;width:auto;overflow:visible;${hid?'opacity:0;transition:opacity .3s ease':''}" viewBox="0 0 382 88" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M68.5 28.5C63.8 20.5 55.4 16 44.5 16C26.2 16 14 29.8 14 48.5C14 67.2 26.2 81 44.5 81C55.6 81 64.2 76.2 68.8 68L57.2 61.5C54.2 66.8 49.6 69.5 44.2 69.5C33.4 69.5 26.8 60.8 26.8 48.5C26.8 36.2 33.4 27.5 44.2 27.5C49.5 27.5 54 30 57 35L68.5 28.5Z" fill="#EC008C"/><path d="M80 17.5H107.5C122.8 17.5 132 25.5 132 37.8C132 47.4 126.2 54.4 116.8 56.8L133.5 79.5H118.5L103.5 58.2H92.5V79.5H80V17.5ZM92.5 28V48H106.5C114.8 48 119.5 43.8 119.5 38C119.5 32.2 114.8 28 106.5 28H92.5Z" fill="#EC008C"/><path fill-rule="evenodd" clip-rule="evenodd" d="M174 81C193.5 81 207.5 67.2 207.5 48.5C207.5 29.8 193.5 16 174 16C154.5 16 140.5 29.8 140.5 48.5C140.5 67.2 154.5 81 174 81ZM174 69.5C186.2 69.5 194.5 60.8 194.5 48.5C194.5 36.2 186.2 27.5 174 27.5C161.8 27.5 153.5 36.2 153.5 48.5C153.5 60.8 161.8 69.5 174 69.5Z" fill="#EC008C"/><path d="M219.5 17.5H233.5L254.5 57.5L275.5 17.5H289.5V79.5H277.2V37.2L258.5 72.2H250.5L231.8 37.2V79.5H219.5V17.5Z" fill="#EC008C"/><path d="M327.2 16.5H341.8L367.5 79.5H354.2L334.5 29.8L314.8 79.5H301.5L327.2 16.5Z" fill="#000000"/><circle cx="334.5" cy="63.5" r="15.5" fill="#EC008C"/></svg>`;
+const LVLS={1:{p:20,t:'INTENSIDAD BAJA',c:'#64748B'},2:{p:40,t:'INTENSIDAD BAJA',c:'#0284C7'},3:{p:60,t:'INTENSIDAD MEDIA',c:'#0EA5E9'},4:{p:80,t:'INTENSIDAD ALTA',c:'#D97706'},5:{p:100,t:'INTENSIDAD MÁXIMA',c:'#E11D48'}};
+const COLS=[{id:'m',n:'Magenta LED',h:'#FF00D6',l:'#FF80F0'},{id:'a',n:'Ámbar cálido',h:'#F59E0B',l:'#FDE68A'},{id:'c',n:'Cian eléctrico',h:'#00C2FF',l:'#99EBFF'},{id:'g',n:'Verde esmeralda',h:'#10B981',l:'#6EE7B7'},{id:'v',n:'Violeta neón',h:'#9333EA',l:'#D8B4FE'},{id:'w',n:'Blanco Puro',h:'#64748B',l:'#F1F5F9'}];
+const st={done:false,conn:true,lvl:4,col:COLS[0],zoom:1,nodes:(()=>{const a=Array(120).fill('F');[2,3,10,11,27,28,44,45,62,63,78,79,91,92,106,107,118,119].forEach(i=>a[i]='O');[31,32,41,42].forEach(i=>a[i]='S');return a})()};
+let sTmr,tTmr;
+
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('m-logo').innerHTML=LOGO(52);
+  document.getElementById('h-logo').innerHTML=LOGO(26,true);
+  document.querySelectorAll('.bslot').forEach(e=>e.innerHTML=LOGO(22));
+  drawMap();drawSw();drawDial();drawPills();bindDial();sync();
+  sTmr=setTimeout(endSplash,5000);
+});
+
+function endSplash(){
+  if(st.done)return;st.done=true;clearTimeout(sTmr);
+  const lg=document.getElementById('m-logo'),dst=document.querySelector('#h-logo svg'),sp=document.getElementById('splash'),nv=document.getElementById('nav');
+  const r1=lg.getBoundingClientRect(),r2=dst.getBoundingClientRect();
+  lg.style.transform=`translate3d(calc(-50% + ${(r2.left+r2.width/2)-(r1.left+r1.width/2)}px),calc(-50% + ${(r2.top+r2.height/2)-(r1.top+r1.height/2)}px),0) scale(${r2.width/r1.width})`;
+  for(let i=1;i<=5;i++){
+    const o=document.getElementById('o'+i),d=document.getElementById('d'+i),o1=o.getBoundingClientRect(),o2=d.getBoundingClientRect(),c=getComputedStyle(o).transform;
+    o.style.animation='none';o.style.transform=c==='none'?'translate3d(-50%,-50%,0)':c;void o.offsetWidth;
+    o.style.filter='blur(1.5px)';o.style.opacity='.95';
+    o.style.transform=`translate3d(calc(-50% + ${(o2.left+o2.width/2)-(o1.left+o1.width/2)}px),calc(-50% + ${(o2.top+o2.height/2)-(o1.top+o1.height/2)}px),0) scale(${o2.width/o1.width})`;
+  }
+  sp.classList.add('out');nv.classList.remove('hide');
+  setTimeout(()=>{sp.style.display='none';dst.style.opacity='1';lg.style.opacity='0';for(let i=1;i<=5;i++){document.getElementById('d'+i).style.opacity='1';document.getElementById('o'+i).style.opacity='0'}},1180);
+}
+
+function replay(){
+  clearTimeout(sTmr);st.done=false;go('home');
+  const sp=document.getElementById('splash'),lg=document.getElementById('m-logo'),dst=document.querySelector('#h-logo svg'),nv=document.getElementById('nav'),sb=document.getElementById('sbar');
+  sb.classList.remove('tbar');void sb.offsetWidth;sb.classList.add('tbar');
+  dst.style.opacity='0';nv.classList.add('hide');lg.style.transition='none';lg.style.opacity='1';lg.style.transform='translate3d(-50%,-50%,0)';
+  for(let i=1;i<=5;i++){const o=document.getElementById('o'+i);document.getElementById('d'+i).style.opacity='0';o.style.transition='none';o.style.animation='';o.style.opacity='.9';o.style.filter='blur(12px)';o.style.transform=''}
+  sp.style.display='flex';sp.classList.remove('out');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{lg.style.transition='';for(let i=1;i<=5;i++)document.getElementById('o'+i).style.transition=''}));
+  sTmr=setTimeout(endSplash,5000);
+}
+
+function go(v){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('act',s.id==='v-'+v));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('act',b.dataset.v===v));
+}
+
+function drawMap(){
+  const g=document.getElementById('mgrid');g.innerHTML='';
+  st.nodes.forEach((t,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='nd'+(t==='O'?' occ':t==='S'?' sel':'');
+    if(t==='O'){b.textContent='×';b.onclick=()=>toast('Sector ocupado')}
+    else{b.onclick=()=>{st.nodes[i]=st.nodes[i]==='S'?'F':'S';drawMap();sync()}}
+    g.appendChild(b);
+  });
+}
+function zMap(d){st.zoom=Math.min(1.45,Math.max(.85,+(st.zoom+d).toFixed(2)));document.getElementById('mgrid').style.transform=`scale(${st.zoom})`}
+function okMap(){const n=st.nodes.filter(x=>x==='S').length;if(!n)return toast('Selecciona al menos 1 foco');toast(`${n} ${n===1?'foco confirmado':'focos confirmados'}`);go('intensity')}
+
+function drawDial(){
+  document.getElementById('ddefs').innerHTML=`<linearGradient id="ag" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${st.col.l}"/><stop offset="100%" stop-color="${st.col.h}"/></linearGradient>`;
+  const g=document.getElementById('darcs');g.innerHTML='';
+  for(let l=1;l<=5;l++){
+    const a1=((l-1)*72+6-90)*Math.PI/180,a2=(l*72-6-90)*Math.PI/180;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M ${120+96*Math.cos(a2)} ${120+96*Math.sin(a2)} A 96 96 0 0 0 ${120+96*Math.cos(a1)} ${120+96*Math.sin(a1)}`);
+    p.setAttribute('fill','none');p.setAttribute('stroke-width','21');p.setAttribute('stroke-linecap','round');p.setAttribute('class','seg');p.dataset.l=l;
+    p.onclick=()=>setLvl(l);g.appendChild(p);
+  }
+}
+function bindDial(){
+  const s=document.getElementById('dsvg');let dr=false;
+  const upd=(x,y)=>{const r=s.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2);if(Math.hypot(dx,dy)<r.width*.22)return;let deg=Math.atan2(dy,dx)*180/Math.PI+90;if(deg<0)deg+=360;const l=Math.min(5,Math.max(1,Math.floor(deg/72)+1));if(l!==st.lvl)setLvl(l)};
+  s.addEventListener('pointerdown',e=>{dr=true;s.setPointerCapture(e.pointerId);upd(e.clientX,e.clientY)});
+  s.addEventListener('pointermove',e=>{if(dr)upd(e.clientX,e.clientY)});
+  s.addEventListener('pointerup',()=>dr=false);
+}
+function drawSw(){
+  const w=document.getElementById('swatches');w.innerHTML='';
+  COLS.forEach(c=>{
+    const a=c.id===st.col.id,b=document.createElement('button');b.type='button';b.className='tap';
+    b.style.cssText=`width:38px;height:38px;border-radius:50%;border:${a?'2.5px solid #0B0D14':'2px solid rgba(255,255,255,.95)'};background:radial-gradient(circle at 30% 30%,${c.l},${c.h});box-shadow:${a?'0 0 0 3px #FFF,0 6px 14px rgba(0,0,0,.15)':'0 4px 10px rgba(0,0,0,.08)'};cursor:pointer;transform:${a?'scale(1.08)':'scale(1)'}`;
+    b.onclick=()=>{st.col=c;document.documentElement.style.setProperty('--acc',c.h);document.documentElement.style.setProperty('--acc-s',c.h+'22');drawSw();drawDial();sync()};
+    w.appendChild(b);
+  });
+}
+function drawPills(){
+  const r=document.getElementById('lpills');r.innerHTML='';
+  for(let l=1;l<=5;l++){
+    const b=document.createElement('button');b.type='button';b.dataset.p=l;b.className='tap';
+    b.style.cssText='padding:8px 4px;border-radius:14px;border:1px solid #E2E8F0;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:all .2s';
+    b.innerHTML=`<span style="font-size:13px;font-weight:800">${l}</span><span style="font-size:10px;font-weight:600;opacity:.85">${LVLS[l].p}%</span>`;
+    b.onclick=()=>setLvl(l);r.appendChild(b);
+  }
+}
+function setLvl(l){st.lvl=l;sync()}
+function togConn(){st.conn=!st.conn;sync();toast(st.conn?'Conectado a Iphone de Paula':'Dispositivo desconectado')}
+function openSh(){document.getElementById('sh-bg').classList.add('open')}
+function closeSh(){document.getElementById('sh-bg').classList.remove('open')}
+
+function sync(){
+  const n=st.nodes.filter(x=>x==='S').length,inf=LVLS[st.lvl];
+  document.getElementById('h-stat').textContent=`${n} ${n===1?'foco':'focos'} • ${st.col.n} • ${inf.p}%`;
+  document.getElementById('mpill').textContent=`${n} ${n===1?'foco activo':'focos activos'}`;
+  document.getElementById('lbadge').textContent=`Nivel ${st.lvl} de 5`;
+  document.getElementById('clbl').textContent=st.col.n;document.getElementById('clbl').style.color=st.col.h;
+  document.getElementById('dpct').textContent=`${inf.p}%`;document.getElementById('dsub').textContent=inf.t;document.getElementById('dsub').style.color=inf.c;document.getElementById('dcname').textContent=st.col.n;
+  document.querySelectorAll('.seg').forEach(s=>{const a=+s.dataset.l<=st.lvl;s.setAttribute('stroke',a?'url(#ag)':'#E8ECF2');s.style.filter=a?`drop-shadow(0 0 6px ${st.col.h}55)`:'none'});
+  document.querySelectorAll('[data-p]').forEach(b=>{const a=+b.dataset.p<=st.lvl;b.style.background=a?st.col.h:'#F8FAFC';b.style.borderColor=a?st.col.h:'#E2E8F0';b.style.color=a?'#FFF':'#475569'});
+  const sw=document.getElementById('csw'),kn=document.getElementById('cknob'),bg=document.getElementById('cbadge'),dt=document.getElementById('cdot'),td=document.getElementById('tdot');
+  sw.style.background=st.conn?'#10B981':'#CBD5E1';kn.style.transform=st.conn?'translateX(20px)':'translateX(0)';
+  bg.style.background=st.conn?'rgba(16,185,129,.15)':'rgba(226,232,240,.8)';bg.style.borderColor=st.conn?'rgba(16,185,129,.3)':'#CBD5E1';bg.style.color=st.conn?'#047857':'#475569';
+  dt.style.background=td.style.background=st.conn?'#10B981':'#94A3B8';
+  document.getElementById('ctxt').textContent=st.conn?'Conectado':'Desconectado';
+  document.getElementById('tconn').textContent=st.conn?'Conectado':'Sin conexión';
+  document.getElementById('cdev').textContent=st.conn?'Iphone de Paula':'Sin dispositivo vinculado';
+  document.getElementById('cble-sub').textContent=st.conn?'Conectado vía Bluetooth Low Energy':'Desconectado de Bluetooth Low Energy';
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.opacity='1';clearTimeout(tTmr);tTmr=setTimeout(()=>t.style.opacity='0',1700)}
+</script>
+</body>
+</html>
