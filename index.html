@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CROMA" />
+  <meta name="theme-color" content="#f8fafc" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B0D14'/%3E%3Cpath d='M82.7 36.5H97.3L123 99.5H109.7L90 49.8L70.3 99.5H57L82.7 36.5Z' fill='%23FFFFFF'/%3E%3Ccircle cx='90' cy='83.5' r='15.5' fill='%23EC008C'/%3E%3Ctext x='90' y='142' text-anchor='middle' fill='%23EC008C' font-family='sans-serif' font-weight='800' font-size='24' letter-spacing='3'%3ECROMA%3C/text%3E%3C/svg%3E" />
   <title>CROMA</title>
   <style>
     :root{--bg:#f8fafc;--ink:#0B0D14;--acc:#FF00D6;--acc-s:rgba(255,0,214,.14);--sp:cubic-bezier(.22,1,.36,1);--st:env(safe-area-inset-top,16px);--sb:env(safe-area-inset-bottom,16px)}
@@ -51,7 +53,6 @@
 <body>
 <div id="app" class="amb">
 
-  <!-- CAPA DE TRANSICIÓN FLIP (LOGO + 5 ORBES DIFUMINADOS) -->
   <div id="morph">
     <div id="m-logo"></div>
     <div id="o1" class="orb flt" style="left:24%;top:32%;width:84px;height:84px;background:radial-gradient(circle,rgba(255,0,214,.85) 0%,rgba(255,0,214,.25) 55%,transparent 75%)"></div>
@@ -61,7 +62,6 @@
     <div id="o5" class="orb flt" style="left:50%;top:66%;width:80px;height:80px;animation-delay:2.4s;background:radial-gradient(circle,rgba(147,51,234,.85) 0%,rgba(147,51,234,.25) 55%,transparent 75%)"></div>
   </div>
 
-  <!-- PANTALLA 0: PRESENTACIÓN (5 SEGUNDOS) -->
   <section id="splash" class="amb" onclick="endSplash()">
     <span style="font-size:11px;font-weight:700;letter-spacing:.14em;color:#64748B;text-transform:uppercase">Sistema Lumínico GAM</span>
     <div style="height:120px"></div>
@@ -73,7 +73,6 @@
     </div>
   </section>
 
-  <!-- PANTALLA 1: CASA (¡Bienvenid@!) -->
   <section id="v-home" class="scr act amb">
     <header class="hdr">
       <div style="display:flex;align-items:center;gap:8px">
@@ -114,7 +113,6 @@
         </div>
       </div>
 
-      <!-- Tarjeta Estado de iluminación con destino de los 5 círculos -->
       <div class="card tap" onclick="go('intensity')" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer">
         <div>
           <p style="font-size:12px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.05em">Estado de iluminación</p>
@@ -131,7 +129,6 @@
     </div>
   </section>
 
-  <!-- PANTALLA 2: MAPA (120 PUNTOS + ETIQUETAS INTERIORES EN BORDES) -->
   <section id="v-map" class="scr amb">
     <header class="hdr">
       <div class="bslot" style="height:22px"></div>
@@ -153,7 +150,6 @@
         </div>
       </div>
 
-      <!-- Rectángulo con etiquetas interiores MURAL, VENTANAL, PATIO, REJA y cuadrícula 10x12 (120 puntos) -->
       <div style="border-radius:16px;border:1.5px solid #CBD5E1;background:rgba(248,250,252,.85);padding:7px 4px;display:grid;grid-template-columns:16px 1fr 16px;grid-template-rows:auto 1fr auto;align-items:center;gap:4px">
         <div></div><div class="edge">MURAL</div><div></div>
         <div class="edge" style="writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center">PATIO</div>
@@ -168,7 +164,6 @@
     <button type="button" onclick="okMap()" class="tap" style="width:100%;margin-top:14px;padding:14px;border-radius:99px;border:none;background:var(--ink);color:#FFF;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(11,13,20,.16)">Seleccionar</button>
   </section>
 
-  <!-- PANTALLA 3: INTENSIDAD Y COLOR (5 NIVELES) -->
   <section id="v-intensity" class="scr amb">
     <header class="hdr">
       <div class="bslot" style="height:22px"></div>
@@ -208,7 +203,6 @@
     </div>
   </section>
 
-  <!-- PANTALLA 4: CONEXIÓN -->
   <section id="v-connection" class="scr amb">
     <header class="hdr">
       <div class="bslot" style="height:22px"></div>
@@ -218,7 +212,6 @@
     </header>
     <h1 class="ttl" style="margin-bottom:14px">Conexión</h1>
 
-    <!-- Viñeta Controlador Sala CROMA (BLE 5.3) -->
     <div class="card" style="border-radius:26px;padding:18px 20px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.82)">
       <div>
         <h2 style="font-size:17px;font-weight:800;letter-spacing:-.015em;color:#0B0D14">Controlador Sala CROMA</h2>
@@ -257,7 +250,6 @@
     </div>
   </section>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR PERSISTENTE -->
   <nav id="nav" class="hide" aria-label="Navegación principal">
     <button type="button" class="nb act" data-v="home" onclick="go('home')">
       <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg>
@@ -277,7 +269,6 @@
     </button>
   </nav>
 
-  <!-- MODAL ACERCA DE NOSOTROS -->
   <div id="sh-bg" onclick="closeSh()">
     <div id="sh-box" onclick="event.stopPropagation()">
       <div style="width:38px;height:5px;background:#E2E8F0;border-radius:99px;margin:0 auto 14px"></div>
